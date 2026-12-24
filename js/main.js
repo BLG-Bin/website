@@ -1,34 +1,13 @@
-let currentLang = localStorage.getItem('ows-lang') || 'en';
-
-document.documentElement.lang = currentLang;
-
 document.addEventListener('DOMContentLoaded', () => {
-    initLangSwitcher();
     renderProducts();
     renderSpecTable();
     initMobileMenu();
-    initQuoteForm();
     updateYear();
     applyTranslations();
 });
 
-function initLangSwitcher() {
-    const switcher = document.getElementById('lang-switcher');
-    if (!switcher) return;
-
-    switcher.value = currentLang;
-    switcher.addEventListener('change', (e) => {
-        currentLang = e.target.value;
-        localStorage.setItem('ows-lang', currentLang);
-        document.documentElement.lang = currentLang;
-        renderProducts();
-        renderSpecTable();
-        applyTranslations();
-    });
-}
-
 function t(key) {
-    return translations[currentLang][key] || translations.en[key] || key;
+    return translations.en[key] || key;
 }
 
 function applyTranslations() {
@@ -36,7 +15,6 @@ function applyTranslations() {
         'nav-products': 'navProducts',
         'nav-why-us': 'navWhyUs',
         'nav-specs': 'navSpecs',
-        'nav-quote': 'navQuote',
         'nav-contact': 'navContact',
         'nav-request-quote': 'requestQuote',
         'hero-badge': 'badge',
@@ -82,63 +60,24 @@ function applyTranslations() {
         if (el) el.textContent = t(key);
     }
 
-    // Form labels and placeholders
-    const formMappings = [
-        { selector: 'label[for="name"]', key: 'formName' },
-        { selector: 'input#name', key: 'formName', attr: 'placeholder' },
-        { selector: 'label[for="email"]', key: 'formEmail' },
-        { selector: 'input#email', key: 'formEmail', attr: 'placeholder' },
-        { selector: 'label[for="company"]', key: 'formCompany' },
-        { selector: 'input#company', key: 'formCompany', attr: 'placeholder' },
-        { selector: 'label[for="phone"]', key: 'formPhone' },
-        { selector: 'input#phone', key: 'formPhone', attr: 'placeholder' },
-        { selector: 'label[for="interest"]', key: 'formInterest' },
-        { selector: 'label[for="quantity"]', key: 'formQuantity' },
-        { selector: 'input#quantity', key: 'formQtyPlaceholder', attr: 'placeholder' },
-        { selector: 'label[for="message"]', key: 'formMessage' },
-        { selector: 'textarea#message', key: 'formMsgPlaceholder', attr: 'placeholder' },
-        { selector: 'button[type="submit"]', key: 'sendInquiry' },
-        { selector: '.form-note', key: 'formPrivacy' }
-    ];
-
-    for (const m of formMappings) {
-        const el = document.querySelector(m.selector);
-        if (!el) continue;
-        if (m.attr) {
-            el.setAttribute(m.attr, t(m.key));
-        } else {
-            el.textContent = t(m.key);
-        }
-    }
-
-    // Form select options
-    const select = document.getElementById('interest');
-    if (select) {
-        select.options[0].text = t('formSelectModel');
-        select.options[1].text = `C5 Series — USD 169/${currentLang === 'zh' ? '套' : 'set'}`;
-        select.options[2].text = `C6 Series — USD 149/${currentLang === 'zh' ? '套' : 'set'}`;
-        select.options[3].text = `Open1 Series — USD 89/${currentLang === 'zh' ? '套' : 'set'}`;
-        select.options[4].text = t('formMixed');
-    }
-
     // Update page title and meta description
-    document.title = `${t('heroTitle')} | OWS Audio Factory`;
+    document.title = `${t('heroTitle')} | Webuds`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', t('heroLead'));
 
     // Update footer links
     const footerProducts = document.getElementById('footer-link-products');
     const footerSpecs = document.getElementById('footer-link-specs');
-    const footerQuote = document.getElementById('footer-link-quote');
+    const footerContact = document.getElementById('footer-link-contact');
     const footerWhy = document.getElementById('footer-link-why');
     if (footerProducts) footerProducts.textContent = t('navProducts');
     if (footerSpecs) footerSpecs.textContent = t('navSpecs');
-    if (footerQuote) footerQuote.textContent = t('navQuote');
+    if (footerContact) footerContact.textContent = t('navContact');
     if (footerWhy) footerWhy.textContent = t('navWhyUs');
 
     // Update WhatsApp float aria-label
     const waFloat = document.querySelector('.whatsapp-float');
-    if (waFloat) waFloat.setAttribute('aria-label', currentLang === 'zh' ? '在 WhatsApp 上聊天' : 'Chat on WhatsApp');
+    if (waFloat) waFloat.setAttribute('aria-label', 'Chat on WhatsApp');
 }
 
 function renderProducts() {
@@ -148,18 +87,18 @@ function renderProducts() {
     grid.innerHTML = products.map((p, idx) => {
         const defaultColor = p.colors[0];
         return `
-        <article class="product-card" id="${p.id}" data-product-index="${idx}">
+        <article class="product-card product-card-horizontal" id="${p.id}" data-product-index="${idx}">
             <div class="product-gallery">
                 <div class="gallery-main">
-                    <img src="images/${defaultColor.image}" alt="${p.name} — ${currentLang === 'zh' ? defaultColor.nameZh : defaultColor.nameEn}" loading="lazy">
+                    <img src="images/${defaultColor.image}" alt="${p.name} — ${defaultColor.name}" loading="lazy">
                 </div>
                 <div class="gallery-thumbs">
                     ${p.colors.map((c, cidx) => `
-                        <button class="gallery-thumb ${cidx === 0 ? 'active' : ''}" 
-                                data-image="images/${c.image}" 
-                                data-color="${currentLang === 'zh' ? c.nameZh : c.nameEn}"
-                                aria-label="${currentLang === 'zh' ? c.nameZh : c.nameEn}">
-                            <img src="images/${c.image}" alt="${currentLang === 'zh' ? c.nameZh : c.nameEn}" loading="lazy">
+                        <button class="gallery-thumb ${cidx === 0 ? 'active' : ''}"
+                                data-image="images/${c.image}"
+                                data-color="${c.name}"
+                                aria-label="${c.name}">
+                            <img src="images/${c.image}" alt="${c.name}" loading="lazy">
                         </button>
                     `).join('')}
                 </div>
@@ -170,26 +109,22 @@ function renderProducts() {
                     <span class="product-tag">${p.tag}</span>
                 </div>
                 <p class="product-subtitle">${p.type} · ${p.bt}</p>
-                <div class="product-price">
-                    USD ${p.price}
-                    <small>${currentLang === 'zh' ? p.priceNoteZh : p.priceNoteEn}</small>
-                </div>
                 <ul class="product-meta">
-                    <li><span>${currentLang === 'zh' ? '续航' : 'Playtime'}</span><strong>${p.playtime}</strong></li>
-                    <li><span>${currentLang === 'zh' ? '总电池' : 'Total battery'}</span><strong>${p.caseBatt} case</strong></li>
-                    <li><span>${currentLang === 'zh' ? '防水' : 'Waterproof'}</span><strong>${p.waterproof}</strong></li>
-                    <li><span>${currentLang === 'zh' ? '充电' : 'Charging'}</span><strong>${p.charge}</strong></li>
+                    <li><span>Playtime</span><strong>${p.playtime}</strong></li>
+                    <li><span>Total battery</span><strong>${p.caseBatt} case</strong></li>
+                    <li><span>Waterproof</span><strong>${p.waterproof}</strong></li>
+                    <li><span>Charging</span><strong>${p.charge}</strong></li>
                 </ul>
                 <div class="product-colors" aria-label="${t('colorLabel')}">
                     <span class="color-label">${t('colorLabel')}:</span>
                     ${p.colors.map(c => `
-                        <span class="color-dot" style="background:${c.hex}" title="${currentLang === 'zh' ? c.nameZh : c.nameEn}"></span>
+                        <span class="color-dot" style="background:${c.hex}" title="${c.name}"></span>
                     `).join('')}
                 </div>
                 <ul class="product-highlights">
-                    ${(currentLang === 'zh' ? p.highlightsZh : p.highlightsEn).map(h => `<li>${h}</li>`).join('')}
+                    ${p.highlights.map(h => `<li>${h}</li>`).join('')}
                 </ul>
-                <a href="#quote" class="btn btn-primary">${t('inquireNow')}</a>
+                <a href="#contact" class="btn btn-primary">${t('inquireNow')}</a>
             </div>
         </article>
     `}).join('');
@@ -212,22 +147,22 @@ function renderSpecTable() {
     if (!tbody) return;
 
     const labels = {
-        model: currentLang === 'zh' ? '型号' : 'Model',
-        type: currentLang === 'zh' ? '类型' : 'Type',
-        bt: currentLang === 'zh' ? '蓝牙' : 'Bluetooth',
-        earBatt: currentLang === 'zh' ? '耳机电池' : 'Earphone Battery',
-        playtime: currentLang === 'zh' ? '续航' : 'Playtime',
-        caseBatt: currentLang === 'zh' ? '充电仓电池' : 'Case Battery',
-        recharges: currentLang === 'zh' ? '充电次数' : 'Total Recharges',
-        waterproof: currentLang === 'zh' ? '防水' : 'Waterproof',
-        price: currentLang === 'zh' ? '出厂价' : 'Ex-Factory Price'
+        model: 'Model',
+        type: 'Type',
+        bt: 'Bluetooth',
+        earBatt: 'Earphone Battery',
+        playtime: 'Playtime',
+        caseBatt: 'Case Battery',
+        recharges: 'Total Recharges',
+        waterproof: 'Waterproof',
+        price: ''
     };
 
     // Update table headers
     const ths = document.querySelectorAll('.spec-table thead th');
     const thKeys = ['model', 'type', 'bt', 'earBatt', 'playtime', 'caseBatt', 'recharges', 'waterproof', 'price'];
     ths.forEach((th, i) => {
-        if (thKeys[i]) th.textContent = labels[thKeys[i]];
+        if (thKeys[i]) th.textContent = labels[thKeys[i]] || '';
     });
 
     tbody.innerHTML = products.map(p => `
@@ -240,7 +175,7 @@ function renderSpecTable() {
             <td>${p.caseBatt}</td>
             <td>${p.recharges}</td>
             <td>${p.waterproof}</td>
-            <td><strong>USD ${p.price}</strong></td>
+            <td></td>
         </tr>
     `).join('');
 }
@@ -260,29 +195,6 @@ function initMobileMenu() {
             nav.classList.remove('open');
             toggle.setAttribute('aria-expanded', 'false');
         });
-    });
-}
-
-function initQuoteForm() {
-    const form = document.getElementById('quote-form');
-    if (!form) return;
-
-    form.addEventListener('submit', e => {
-        const email = form.querySelector('#email').value;
-        const interest = form.querySelector('#interest').value;
-
-        if (!email || !interest) {
-            e.preventDefault();
-            alert(currentLang === 'zh' ? '请填写所有必填项。' : 'Please fill in all required fields.');
-            return;
-        }
-
-        if (form.action.includes('YOUR_FORM_ID')) {
-            e.preventDefault();
-            alert(currentLang === 'zh'
-                ? '表单尚未连接。请在表单 action 中设置您的 Formspree 表单 ID。'
-                : 'Form is not yet connected. Please set your Formspree form ID in the form action.');
-        }
     });
 }
 
